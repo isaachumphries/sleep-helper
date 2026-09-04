@@ -113,9 +113,12 @@ class SampleDataGenerator {
   /// Linearly interpolates [_arc] at [daysIn], rescaled if the caller asked
   /// for a run shorter or longer than the 30 nights the arc was written for.
   (double, double) _arcAt(int daysIn, int nights) {
-    final scaled = nights == 30
-        ? daysIn.toDouble()
-        : daysIn * (_arc.last.$1 / (nights - 1));
+    // Guarded because the rescale divides by (nights - 1): a single-night run
+    // would produce infinity, and the NaN that follows blows up every
+    // downstream .round(). At the arc's native 30 nights this reduces exactly
+    // to daysIn, so no special case is needed for it.
+    final scaled =
+        nights <= 1 ? 0.0 : daysIn * (_arc.last.$1 / (nights - 1));
 
     for (var i = 0; i < _arc.length - 1; i++) {
       final (atA, shortfallA, driftA) = _arc[i];
