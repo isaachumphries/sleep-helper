@@ -34,7 +34,7 @@ class TrendsScreen extends ConsumerWidget {
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           Text('Your trend', style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 2),
@@ -44,7 +44,7 @@ class TrendsScreen extends ConsumerWidget {
                 : 'Log a few nights and your shape will appear here.',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           if (!hasAny)
             _EmptyChart(schedule: schedule)
           else ...[
@@ -71,7 +71,7 @@ class TrendsScreen extends ConsumerWidget {
               const SizedBox(height: 16),
               _RegularityCard(trend: trend),
             ],
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
             const SectionLabel('History'),
             _History(nights: nights, schedule: schedule),
           ],
@@ -258,7 +258,7 @@ class _RegularityCard extends StatelessWidget {
               BandChip(label: band.label, color: colour),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Text(
             band.detail,
             style: const TextStyle(

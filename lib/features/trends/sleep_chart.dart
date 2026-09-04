@@ -143,7 +143,7 @@ class SleepChart extends StatelessWidget {
                       radius: 5,
                       color: AppColors.accent,
                       strokeWidth: 2,
-                      strokeColor: AppColors.backgroundBottom,
+                      strokeColor: AppColors.surface,
                     ),
                   ),
                 ),
@@ -184,14 +184,7 @@ class SleepChart extends StatelessWidget {
             isStrokeCapRound: true,
             belowBarData: BarAreaData(
               show: true,
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  AppColors.accent.withValues(alpha: 0.28),
-                  AppColors.accent.withValues(alpha: 0.0),
-                ],
-              ),
+              color: AppColors.accent.withValues(alpha: 0.06),
             ),
             dotData: FlDotData(
               getDotPainter: (spot, _, _, _) => FlDotCirclePainter(
@@ -200,7 +193,7 @@ class SleepChart extends StatelessWidget {
                 // the quality of the trend read at the same glance.
                 color: _dotColour(spot.y, goalHours),
                 strokeWidth: 2,
-                strokeColor: AppColors.backgroundBottom,
+                strokeColor: AppColors.surface,
               ),
             ),
           ),

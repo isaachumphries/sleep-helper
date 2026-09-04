@@ -44,6 +44,13 @@ class NotificationService {
 
     const settings = InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      // Permission is asked for explicitly at the end of onboarding, not on
+      // the first frame, so initialisation requests nothing here.
+      macOS: DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestSoundPermission: false,
+        requestBadgePermission: false,
+      ),
     );
     await _plugin.initialize(settings: settings);
     _initialised = true;
@@ -55,11 +62,30 @@ class NotificationService {
     await init();
     final android = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
-    if (android == null) return false;
+    if (android != null) {
+      _permissionGranted =
+          await android.requestNotificationsPermission() ?? false;
+      _exactAlarmsAllowed =
+          await android.canScheduleExactNotifications() ?? false;
+      return _permissionGranted;
+    }
 
-    _permissionGranted = await android.requestNotificationsPermission() ?? false;
-    _exactAlarmsAllowed = await android.canScheduleExactNotifications() ?? false;
-    return _permissionGranted;
+    final macOS = _plugin.resolvePlatformSpecificImplementation<
+        MacOSFlutterLocalNotificationsPlugin>();
+    if (macOS != null) {
+      _permissionGranted = await macOS.requestPermissions(
+            alert: true,
+            sound: true,
+            badge: true,
+          ) ??
+          false;
+      // Notification Center schedules its own delivery; there is no
+      // exact-alarm concession to make on macOS.
+      _exactAlarmsAllowed = true;
+      return _permissionGranted;
+    }
+
+    return false;
   }
 
   /// Sends the user to the system "Alarms & reminders" screen.
@@ -103,6 +129,13 @@ class NotificationService {
         importance: Importance.high,
         priority: Priority.high,
         category: AndroidNotificationCategory.reminder,
+      ),
+      // macOS has no channels; the thread identifier is what groups a kind of
+      // nudge together in Notification Center.
+      macOS: DarwinNotificationDetails(
+        threadIdentifier: nudge.kind.channelId,
+        subtitle: _channelName(nudge.kind),
+        interruptionLevel: InterruptionLevel.timeSensitive,
       ),
     );
 

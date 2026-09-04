@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,7 +23,7 @@ class SettingsScreen extends ConsumerWidget {
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           Text('Settings', style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 24),
@@ -30,13 +31,13 @@ class SettingsScreen extends ConsumerWidget {
             schedule: schedule,
             onChanged: actions.saveSchedule,
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           const SectionLabel('Reminders'),
           _ReminderSettings(schedule: schedule, onChanged: actions.saveSchedule),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           const SectionLabel('Data'),
           _DataSettings(schedule: schedule),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           const _AboutCard(),
         ],
       ),
@@ -94,7 +95,7 @@ class _ReminderSettings extends ConsumerWidget {
               style: TextStyle(fontSize: 15, color: AppColors.textPrimary),
             ),
             subtitle: const Text(
-              'Reminders need permission from Android.',
+              'Reminders need permission from the system.',
               style: TextStyle(fontSize: 12, color: AppColors.textTertiary),
             ),
             trailing: const Icon(Icons.chevron_right, color: AppColors.textTertiary),
@@ -104,25 +105,30 @@ class _ReminderSettings extends ConsumerWidget {
               await service.reschedule(schedule, ref.read(clockProvider).now());
             },
           ),
-          const _RowDivider(),
-          ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 18),
-            title: const Text(
-              'Exact reminder times',
-              style: TextStyle(fontSize: 15, color: AppColors.textPrimary),
+          // Exact alarms are an Android restriction. Every other platform
+          // schedules precisely on its own, so the row would be a dead control.
+          if (defaultTargetPlatform == TargetPlatform.android) ...[
+            const _RowDivider(),
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 18),
+              title: const Text(
+                'Exact reminder times',
+                style: TextStyle(fontSize: 15, color: AppColors.textPrimary),
+              ),
+              subtitle: const Text(
+                'Optional. Without it reminders can arrive a few minutes late.',
+                style: TextStyle(fontSize: 12, color: AppColors.textTertiary),
+              ),
+              trailing: const Icon(Icons.open_in_new,
+                  size: 18, color: AppColors.textTertiary),
+              onTap: () async {
+                final service = ref.read(notificationServiceProvider);
+                await service.requestExactAlarms();
+                await service.reschedule(
+                    schedule, ref.read(clockProvider).now());
+              },
             ),
-            subtitle: const Text(
-              'Optional. Without it reminders can arrive a few minutes late.',
-              style: TextStyle(fontSize: 12, color: AppColors.textTertiary),
-            ),
-            trailing: const Icon(Icons.open_in_new,
-                size: 18, color: AppColors.textTertiary),
-            onTap: () async {
-              final service = ref.read(notificationServiceProvider);
-              await service.requestExactAlarms();
-              await service.reschedule(schedule, ref.read(clockProvider).now());
-            },
-          ),
+          ],
         ],
       ),
     );
@@ -257,7 +263,7 @@ class _AboutCard extends StatelessWidget {
         children: [
           Text('How the score works',
               style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           const Text(
             'Each night is scored on two things: how close the total was to '
             'your goal, and how close your bedtime and wake time were to your '

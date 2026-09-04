@@ -2,28 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 
-/// The night-sky backdrop every screen sits on.
-class NightBackground extends StatelessWidget {
-  const NightBackground({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.backgroundTop, AppColors.backgroundBottom],
-        ),
-      ),
-      child: child,
-    );
-  }
-}
-
-/// A raised panel used for every grouped block of content.
+/// A flat panel used for every grouped block of content. It separates from the
+/// page by tone alone, the way a Material 3 surface container does: opaque, so
+/// a card reads the same colour wherever it happens to sit on screen, and
+/// unbordered unless a caller passes a colour to say something with.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -38,21 +20,23 @@ class AppCard extends StatelessWidget {
   final VoidCallback? onTap;
   final Color? borderColor;
 
+  static final BorderRadius _radius = BorderRadius.circular(16);
+
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface.withValues(alpha: 0.85),
-      borderRadius: BorderRadius.circular(22),
+      color: AppColors.surface,
+      borderRadius: _radius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: _radius,
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: borderColor ?? AppColors.outline.withValues(alpha: 0.7),
-            ),
+            borderRadius: _radius,
+            border: borderColor == null
+                ? null
+                : Border.all(color: borderColor!),
           ),
           child: child,
         ),
@@ -98,7 +82,6 @@ class BandChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

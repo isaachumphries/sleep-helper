@@ -92,6 +92,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('lists do not stretch their contents when overscrolled',
+      (tester) async {
+    await pumpApp(tester);
+
+    // Material 3's Android default smears a whole screen of painted content
+    // when you drag past the end of a list, which reads as the layout warping.
+    expect(find.byType(StretchingOverscrollIndicator), findsNothing);
+    expect(find.byType(GlowingOverscrollIndicator), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('first run shows onboarding rather than an empty dashboard',
       (tester) async {
     await pumpApp(tester, seed: false);

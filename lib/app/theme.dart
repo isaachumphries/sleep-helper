@@ -5,14 +5,17 @@ import '../domain/models/adherence.dart';
 /// A dark, low-glare palette. A sleep app is most often opened in a dark room
 /// at the two moments of the day when bright white is least welcome, so the
 /// app commits to one carefully built night theme rather than two mediocre ones.
+///
+/// Surfaces are flat and opaque and separate by tone alone, the way Material 3
+/// layers its surface containers. No gradients, no shadows: in a dark room a
+/// gradient reads as a smudge, and a shadow reads as nothing at all.
 class AppColors {
   const AppColors._();
 
-  static const Color backgroundTop = Color(0xFF090D1B);
-  static const Color backgroundBottom = Color(0xFF141B33);
-  static const Color surface = Color(0xFF1A2242);
-  static const Color surfaceHigh = Color(0xFF222C52);
-  static const Color outline = Color(0xFF2E3963);
+  static const Color background = Color(0xFF0F1319);
+  static const Color surface = Color(0xFF171B22);
+  static const Color surfaceHigh = Color(0xFF1E232B);
+  static const Color outline = Color(0xFF262B33);
 
   static const Color textPrimary = Color(0xFFEDF0FB);
   static const Color textSecondary = Color(0xFF9AA5C9);
@@ -42,8 +45,10 @@ ThemeData buildAppTheme() {
     onPrimary: Color(0xFF10152B),
     secondary: AppColors.onTrack,
     onSecondary: Color(0xFF10152B),
-    surface: AppColors.surface,
+    surface: AppColors.background,
     onSurface: AppColors.textPrimary,
+    surfaceContainer: AppColors.surface,
+    surfaceContainerHigh: AppColors.surfaceHigh,
     outline: AppColors.outline,
     error: AppColors.offTrack,
   );
@@ -51,7 +56,7 @@ ThemeData buildAppTheme() {
   final base = ThemeData(
     colorScheme: scheme,
     useMaterial3: true,
-    scaffoldBackgroundColor: AppColors.backgroundTop,
+    scaffoldBackgroundColor: AppColors.background,
   );
 
   return base.copyWith(
@@ -60,8 +65,8 @@ ThemeData buildAppTheme() {
       displayColor: AppColors.textPrimary,
     ).copyWith(
       displayLarge: const TextStyle(
-        fontSize: 54,
-        fontWeight: FontWeight.w300,
+        fontSize: 44,
+        fontWeight: FontWeight.w400,
         letterSpacing: -1.5,
         color: AppColors.textPrimary,
       ),
@@ -108,8 +113,11 @@ ThemeData buildAppTheme() {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     ),
+    // The bar sits flush with the page rather than floating above it as a
+    // lighter slab; the divider above it is the only separation it needs.
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.background,
+      surfaceTintColor: Colors.transparent,
       indicatorColor: AppColors.accent.withValues(alpha: 0.18),
       labelTextStyle: WidgetStateProperty.all(
         const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),

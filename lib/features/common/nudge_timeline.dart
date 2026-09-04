@@ -82,7 +82,6 @@ class _StepView extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: color.withValues(alpha: 0.14),
-            border: Border.all(color: color.withValues(alpha: 0.35)),
           ),
           child: Icon(step.icon, size: 18, color: color),
         ),

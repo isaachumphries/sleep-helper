@@ -41,14 +41,14 @@ class _HomeBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           _Greeting(now: data.now),
           const SizedBox(height: 24),
           _Hero(data: data),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           _PrimaryAction(data: data),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           const SectionLabel('Tonight\'s plan'),
           AppCard(
             child: Column(
@@ -58,15 +58,15 @@ class _HomeBody extends ConsumerWidget {
                   bedtime: data.tonightsBedtime,
                   now: data.now,
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
                 const Divider(),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 _PlanRow(data: data),
               ],
             ),
           ),
           if (data.lastNight != null) ...[
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
             const SectionLabel('Last night'),
             _LastNightCard(night: data.lastNight!, adherence: data.lastAdherence),
           ],
@@ -152,7 +152,7 @@ class _AsleepHero extends StatelessWidget {
           children: [
             Text(
               formatDuration(elapsed),
-              style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 44),
+              style: Theme.of(context).textTheme.displayLarge,
             ),
             const SizedBox(height: 4),
             const Text(
@@ -188,7 +188,7 @@ class _CheckInHero extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.wb_twilight, size: 34, color: AppColors.accent),
-              SizedBox(height: 10),
+              SizedBox(height: 8),
               Text(
                 'How did you\nsleep?',
                 textAlign: TextAlign.center,
@@ -287,7 +287,7 @@ class _PrimaryAction extends ConsumerWidget {
             icon: const Icon(Icons.wb_sunny_outlined),
             label: const Text('I\'m up'),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           TextButton(
             onPressed: () => actions.cancelSleep(night),
             child: const Text(
@@ -307,7 +307,7 @@ class _PrimaryAction extends ConsumerWidget {
             icon: const Icon(Icons.edit_calendar_outlined),
             label: const Text('Log last night'),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           TextButton(
             onPressed: () => _skipCheckIn(context, ref),
             child: const Text(
@@ -404,7 +404,7 @@ class _PlanRow extends StatelessWidget {
           ],
         ),
         if (!schedule.windowFitsGoal) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Row(
             children: [
               const Icon(Icons.info_outline, size: 16, color: AppColors.drifting),
@@ -497,7 +497,7 @@ class _LastNightCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Text(
             band?.encouragement ?? 'Logged.',
             style: const TextStyle(fontSize: 13, height: 1.45, color: AppColors.textSecondary),

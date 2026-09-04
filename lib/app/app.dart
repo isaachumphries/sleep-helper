@@ -10,6 +10,22 @@ import '../features/trends/trends_screen.dart';
 import '../state/providers.dart';
 import 'theme.dart';
 
+/// Drops Material's overscroll indicator. Under Material 3 the Android default
+/// is the stretch effect, which smears a whole screen of already-painted
+/// content when you drag past the end of a list. Content simply stops at the
+/// edge instead.
+class AppScrollBehavior extends MaterialScrollBehavior {
+  const AppScrollBehavior();
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) =>
+      child;
+}
+
 class SleepHelperApp extends StatelessWidget {
   const SleepHelperApp({super.key});
 
@@ -19,6 +35,7 @@ class SleepHelperApp extends StatelessWidget {
       title: 'Sleep Helper',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
+      scrollBehavior: const AppScrollBehavior(),
       home: const _Root(),
     );
   }
@@ -53,24 +70,22 @@ class _RootState extends ConsumerState<_Root> {
   Widget build(BuildContext context) {
     final schedule = ref.watch(scheduleProvider);
 
-    return NightBackground(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: schedule.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => EmptyState(
-            icon: Icons.error_outline,
-            title: 'Could not load your plan',
-            message: '$error',
-          ),
-          data: (value) {
-            if (value == null) return const OnboardingScreen();
-            WidgetsBinding.instance
-                .addPostFrameCallback((_) => _armNudges(value));
-            return const AppShell();
-          },
+    return schedule.when(
+      loading: () => const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, _) => Scaffold(
+        body: EmptyState(
+          icon: Icons.error_outline,
+          title: 'Could not load your plan',
+          message: '$error',
         ),
       ),
+      data: (value) {
+        if (value == null) return const Scaffold(body: OnboardingScreen());
+        WidgetsBinding.instance.addPostFrameCallback((_) => _armNudges(value));
+        return const AppShell();
+      },
     );
   }
 }
@@ -89,39 +104,35 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 180),
-            child: KeyedSubtree(
-              key: ValueKey(_index),
-              child: _screens[_index],
-            ),
+    return Scaffold(
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 180),
+        child: KeyedSubtree(
+          key: ValueKey(_index),
+          child: _screens[_index],
+        ),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (value) => setState(() => _index = value),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.nightlight_outlined),
+            selectedIcon: Icon(Icons.nightlight_round),
+            label: 'Tonight',
           ),
-        ),
-        NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (value) => setState(() => _index = value),
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.nightlight_outlined),
-              selectedIcon: Icon(Icons.nightlight_round),
-              label: 'Tonight',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.show_chart_outlined),
-              selectedIcon: Icon(Icons.show_chart),
-              label: 'Trend',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.tune_outlined),
-              selectedIcon: Icon(Icons.tune),
-              label: 'Settings',
-            ),
-          ],
-        ),
-      ],
+          NavigationDestination(
+            icon: Icon(Icons.show_chart_outlined),
+            selectedIcon: Icon(Icons.show_chart),
+            label: 'Trend',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.tune_outlined),
+            selectedIcon: Icon(Icons.tune),
+            label: 'Settings',
+          ),
+        ],
+      ),
     );
   }
 }

@@ -23,7 +23,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 32, 20, 32),
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
         children: [
           const Icon(Icons.nightlight_round, size: 36, color: AppColors.accent),
           const SizedBox(height: 20),
