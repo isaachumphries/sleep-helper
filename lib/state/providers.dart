@@ -245,7 +245,7 @@ class SleepActions {
 
   Future<void> deleteNight(DateTime nightOf) => _nights.delete(nightOf);
 
-  /// Fills in three weeks of plausible history.
+  /// Fills in a month of plausible history.
   Future<void> loadSampleData(SleepSchedule schedule) async {
     final nights = const SampleDataGenerator()
         .generate(today: _clock.now(), schedule: schedule);
